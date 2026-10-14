@@ -440,6 +440,67 @@
   .yearmap-legend .yearmap-cell{ width:11px; aspect-ratio:auto; height:11px; }
   .yearmap-legend .yearmap-cell:hover{ outline:none; }
 
+  /* Unit totals (ปริมาณสะสมแยกหน่วย) */
+  .unit-totals{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; }
+  .unit-totals:empty{ display:none; }
+  .unit-totals-lbl{ font-size:12px; color:var(--text-soft); margin-right:4px; }
+  .unit-chip{ background:var(--paper-2); border:1px solid var(--line); border-radius:999px; padding:4px 12px; font-size:12.5px; color:var(--text-soft); font-variant-numeric:tabular-nums; }
+  .unit-chip b{ color:var(--text); font-weight:600; }
+
+  /* Life clock — นาฬิกาชีวิต 24 ชม. */
+  .clock-card{ margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow-card); }
+  .clock-card:empty{ display:none; }
+  .clock-head{ display:flex; align-items:baseline; justify-content:space-between; gap:6px 14px; flex-wrap:wrap; margin-bottom:14px; }
+  .clock-title{ font-family:var(--serif); font-size:15.5px; font-weight:600; }
+  .clock-sub{ font-size:12.5px; color:var(--text-soft); }
+  .clock-body{ display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .clock-svg{ width:220px; max-width:100%; flex:0 0 auto; }
+  .clock-svg svg{ width:100%; height:auto; display:block; }
+  .clock-track{ fill:none; stroke:rgba(255,255,255,.09); }
+  #clockRangeToggle button{ white-space:nowrap; }
+  .clock-seg{ stroke:var(--card); stroke-width:1.2; }
+  .stat-section .clock-seg{ stroke:var(--paper); }
+  .clock-tick{ stroke:var(--line-strong); stroke-width:1; }
+  .clock-lbl{ fill:var(--text-soft); font-size:9px; text-anchor:middle; dominant-baseline:middle; font-family:var(--font); }
+  .clock-now{ stroke:var(--accent); stroke-width:2; stroke-linecap:round; }
+  .clock-c1{ fill:var(--text); font-size:17px; font-weight:600; text-anchor:middle; font-family:var(--font); }
+  .clock-c2{ fill:var(--text-soft); font-size:9.5px; text-anchor:middle; font-family:var(--font); }
+  .clock-legend{ flex:1; min-width:210px; display:flex; flex-direction:column; gap:8px; }
+  .clock-row{ display:grid; grid-template-columns:12px 1fr auto 38px; gap:8px; align-items:center; font-size:13.5px; }
+  .clock-row .dot{ width:10px; height:10px; border-radius:3px; }
+  .clock-row .t{ font-variant-numeric:tabular-nums; font-weight:600; }
+  .clock-row .p{ color:var(--text-soft); font-size:12px; text-align:right; font-variant-numeric:tabular-nums; }
+  .clock-row.none{ color:var(--text-soft); }
+  .clock-row.none .dot{ background:rgba(255,255,255,.09); border:1px solid var(--line-strong); }
+  .clock-row.none .t{ font-weight:400; }
+  .clock-note{ margin-top:14px; padding-top:12px; border-top:1px solid var(--line); font-size:12.5px; color:var(--text-soft); line-height:1.65; }
+  .clock-note b{ color:var(--text); font-weight:600; }
+  .cl-wrap{ margin-top:22px; }
+  .cl-axis{ position:relative; height:14px; margin-left:68px; font-size:10px; color:var(--text-soft); margin-bottom:4px; }
+  .cl-axis span{ position:absolute; top:0; transform:translateX(-50%); }
+  .cl-axis span:first-child{ transform:none; }
+  .cl-axis span:last-child{ transform:translateX(-100%); }
+  .cl-rows{ display:flex; flex-direction:column; gap:3px; }
+  .cl-row{ display:grid; grid-template-columns:62px 1fr; gap:6px; align-items:center; }
+  .cl-lbl{ font-size:11.5px; color:var(--text-soft); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cl-track{ position:relative; height:14px; border-radius:3px; background:rgba(255,255,255,.07); overflow:hidden; }
+  .cl-track i{ position:absolute; top:0; bottom:0; }
+  .cl-track::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 25% 0/1px 100% no-repeat,
+      linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 50% 0/1px 100% no-repeat,
+      linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14)) 75% 0/1px 100% no-repeat;
+  }
+  @media (max-width:720px){
+    .clock-card{ padding:16px 14px; }
+    .clock-body{ justify-content:center; gap:16px; }
+    .clock-svg{ width:200px; }
+    .clock-legend{ min-width:0; width:100%; flex:1 1 100%; }
+    .cl-axis{ margin-left:60px; }
+    .cl-row{ grid-template-columns:54px 1fr; }
+  }
+
   /* Modal */
   .overlay{
     position:fixed; inset:0; background:rgba(8,10,13,.65); display:none;
@@ -708,6 +769,8 @@
       <button class="btn danger" id="btnDeleteDay">🗑 ลบทั้งวันนี้</button>
     </div>
 
+    <div class="clock-card" id="todayClock"></div>
+
     <div class="streak-strip" id="todayStreak" style="display:none;"></div>
 
     <button class="fab" id="btnAddActivity" aria-label="เพิ่มกิจกรรม" title="เพิ่มกิจกรรม (กด N)"><span class="fab-plus" aria-hidden="true">＋</span><span class="fab-label">เพิ่มกิจกรรม</span></button>
@@ -740,6 +803,7 @@
         <button class="btn ghost small" id="btnSetGoals">🎯 ตั้งเป้าหมาย</button>
       </div>
       <div class="cat-stats" id="catStats"></div>
+      <div class="unit-totals" id="unitTotals"></div>
     </div>
 
     <div class="stat-section">
@@ -755,6 +819,18 @@
     <div class="stat-section">
       <div class="stat-section-title">สถิติการนอน</div>
       <div class="stat-grid" id="sleepStatsGrid"></div>
+    </div>
+
+    <div class="stat-section">
+      <div class="stat-section-head">
+        <div class="stat-section-title">นาฬิกาชีวิต 24 ชม.</div>
+        <div class="seg seg-sm" id="clockRangeToggle">
+          <button data-range="7" class="active">7 วัน</button>
+          <button data-range="30">30 วัน</button>
+        </div>
+      </div>
+      <div id="lifeClockAvg"></div>
+      <div id="lifeClockRows"></div>
     </div>
 
     <div class="stat-section">
@@ -810,15 +886,19 @@
       <select id="fCategory"></select>
     </div>
 
-    <div class="field" id="fieldPages">
-      <label for="fPages">จำนวนหน้า (ถ้ามี)</label>
-      <input type="number" id="fPages" min="0" placeholder="เช่น 66">
+    <div class="field" id="fieldAmount">
+      <label for="fAmount">จำนวน (ถ้ามี) เช่น 3 ชุด · 2 บท · 66 หน้า</label>
+      <div class="row2">
+        <input type="number" id="fAmount" min="0" step="1" placeholder="เช่น 3">
+        <select id="fUnit"></select>
+      </div>
+      <input type="text" id="fUnitCustom" maxlength="20" placeholder="พิมพ์หน่วยเอง เช่น หัวข้อ" autocomplete="off" style="display:none;margin-top:8px;">
     </div>
 
     <div class="field" id="fieldDetail">
       <label for="fDetail">รายละเอียด</label>
       <div class="detail-wrap">
-        <textarea id="fDetail" placeholder="เช่น อ่าน The Inmate" autocomplete="off"></textarea>
+        <textarea id="fDetail" placeholder="เช่น อ่าน The Inmate · Mocktest TGAT1 ชุดที่ 3" autocomplete="off"></textarea>
         <div class="detail-suggest" id="fDetailSuggest"></div>
       </div>
     </div>
@@ -877,7 +957,7 @@
 <div class="overlay" id="goalsOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="goalsModalTitle">
     <h2 id="goalsModalTitle">🎯 ตั้งเป้าหมายรายวัน</h2>
-    <div class="hint" style="margin-bottom:16px;">ใส่ 0 หรือเว้นว่างไว้สำหรับหมวดที่ไม่ต้องการตั้งเป้า — ทุกหมวดเป็นนาที/วัน ยกเว้น "อ่านหนังสือ" เลือกได้ว่านาทีหรือหน้า/วัน</div>
+    <div class="hint" style="margin-bottom:16px;">ใส่ 0 หรือเว้นว่างไว้สำหรับหมวดที่ไม่ต้องการตั้งเป้า — เลือกหน่วยของเป้าได้ทุกหมวด (นาที หรือ หน้า / บท / ชุด / ข้อ หรือพิมพ์หน่วยเอง) ส่วนเป้าการนอนตั้งเป็นชั่วโมงต่อคืน</div>
     <div id="goalsFieldList"></div>
     <div class="modal-actions">
       <button class="btn ghost" id="btnGoalsCancel">ยกเลิก</button>
@@ -1004,7 +1084,7 @@ function weekdayLabel(dateStr){
 }
 const DURATION_CATEGORIES = [
   {value:'reading', label:'อ่านหนังสือ'},
-  {value:'course', label:'เรียนคอร์ส/เรียนหนังสือ'},
+  {value:'course', label:'การเรียน'},
   {value:'exercise', label:'ออกกำลังกาย'},
   {value:'work', label:'ทำงาน'},
   {value:'project', label:'ทำโปรเจกต์'},
@@ -1018,13 +1098,35 @@ const MILESTONE_CATEGORIES = [
 const CATEGORY_LABEL = {};
 DURATION_CATEGORIES.concat(MILESTONE_CATEGORIES).forEach(c=>{ CATEGORY_LABEL[c.value] = c.label; });
 const CATEGORY_ORDER = ['reading','course','exercise','work','project','other'];
+const GOAL_ORDER = ['sleep'].concat(CATEGORY_ORDER);   // ลำดับวงแหวนเป้าหมาย: การนอนมาก่อน
 /* เกณฑ์ขั้นต่ำ (จำนวนครั้งที่บันทึกสะสมทั้งหมดของ category) ก่อนจะถือว่า "สำคัญพอ" ที่จะขึ้นการ์ดสตรีค
    ปรับตัวเลขนี้ที่เดียวจบ */
 const STREAK_MIN_COUNT = 10;
 const CATEGORY_COLORS = {
   reading:'#34D3B0', course:'#5B9BFF', exercise:'#FF7A6B',
   work:'#F2B84B', project:'#A78BFA', other:'#94A3B8',
+  sleep:'#8EA0F0',
 };
+
+/* ---- หน่วยของ "จำนวน" (หน้า/บท/ชุด/ข้อ/ครั้ง หรือพิมพ์เอง) ----
+   กิจกรรมเก็บ amount + unit และยังเก็บ pages คู่กันเมื่อหน่วยเป็น "หน้า" (ข้อมูลเก่าที่มีแค่ pages อ่านผ่าน actQty ได้เลย ไม่ต้องแปลงไฟล์)
+   goal.unit = 'minutes' | 'pages' (คีย์เดิมของหน่วย "หน้า") | ชื่อหน่วยอื่นที่ผู้ใช้ตั้งเอง */
+const UNIT_PRESETS = ['หน้า','บท','ชุด','ข้อ','ครั้ง'];
+const UNIT_MAX_LEN = 20;
+function actQty(a){
+  if(!a || a.isMilestone) return null;
+  if(a.unit && typeof a.amount==='number' && a.amount>0) return { amount:a.amount, unit:a.unit };
+  if(typeof a.pages==='number' && a.pages>0) return { amount:a.pages, unit:'หน้า' };
+  return null;
+}
+function goalUnitOf(g){ return g.unit==='pages' ? 'หน้า' : g.unit; }
+function unitLabelOf(u){ return u==='minutes' ? 'นาที' : (u==='pages' ? 'หน้า' : u); }
+/* ปริมาณของกิจกรรมหนึ่งรายการที่นับเข้าเป้านี้ (นาที หรือจำนวนในหน่วยเดียวกับเป้า) */
+function actAmountForGoal(a, goal){
+  if(goal.unit==='minutes') return a.durationMinutes || 0;
+  const q = actQty(a);
+  return (q && q.unit===goalUnitOf(goal)) ? q.amount : 0;
+}
 
 /* ============================================================
    2. DATA MODEL + FILE PERSISTENCE
@@ -1058,7 +1160,8 @@ function migrateData(data){
   Object.keys(data.goals).forEach(k=>{
     const g = data.goals[k];
     const ok = g && typeof g==='object' && typeof g.target==='number' && g.target>0 &&
-      (g.unit==='minutes' || (g.unit==='pages' && k==='reading'));
+      typeof g.unit==='string' && g.unit.length>0 && g.unit.length<=UNIT_MAX_LEN &&
+      (k!=='sleep' || g.unit==='minutes');
     if(!ok){ delete data.goals[k]; return; }
     if(g.daysPerWeek!==undefined){ const n = Math.round(g.daysPerWeek); if(n>=1 && n<7) g.daysPerWeek = n; else delete g.daysPerWeek; }  // ไม่มี field = 7 วัน/สัปดาห์
   });
@@ -1079,6 +1182,8 @@ function validateActivity(a){
     if(a.durationMinutes==null || typeof a.durationMinutes!=='number') return false;
   }
   if(a.pages!=null && (typeof a.pages!=='number' || a.pages<0)) return false;
+  if(a.amount!=null && (typeof a.amount!=='number' || a.amount<0)) return false;
+  if(a.unit!=null && (typeof a.unit!=='string' || a.unit.length>UNIT_MAX_LEN)) return false;
   if(a.detail!=null && typeof a.detail!=='string') return false;
   return true;
 }
@@ -2032,6 +2137,7 @@ function renderToday(){
   updateTimerUI();
   renderTodayGoals();
   renderTodayStreak();
+  renderTodayClock();
   renderQuickChips();
   document.getElementById('weekdayLabel').textContent = weekdayLabel(currentDay);
 
@@ -2059,13 +2165,15 @@ function renderToday(){
     }
     const catLabel = CATEGORY_LABEL[a.category] || a.category || 'ไม่ระบุหมวดหมู่';
     const catColor = CATEGORY_COLORS[a.category] || '#8B939C';
-    const pagesHtml = a.pages ? ` · ${a.pages} หน้า` : '';
+    const q = actQty(a);
+    const qtyTxt = q ? `${q.amount.toLocaleString('th-TH')} ${escapeHtml(q.unit)}` : '';
+    const detailLine = [escapeHtml(a.detail||''), qtyTxt].filter(Boolean).join(' · ');
     return `
     <div class="entry" data-id="${a.id}" style="--cat-color:${catColor}">
       <div class="time">${timeHtml}</div>
       <div class="body">
         <span class="name">${escapeHtml(catLabel)}</span>
-        ${(a.detail||a.pages) ? `<div class="detail">${escapeHtml(a.detail||'')}${pagesHtml}</div>` : ''}
+        ${detailLine ? `<div class="detail">${detailLine}</div>` : ''}
       </div>
       <div class="actions">
         <button class="iconbtn" data-act="dup" title="ทำซ้ำ" aria-label="ทำซ้ำกิจกรรมนี้">⧉</button>
@@ -2082,7 +2190,8 @@ function renderToday(){
     row.querySelector('[data-act="dup"]').addEventListener('click', ()=>{
       const a = appData.activities.find(x=>x.id===id);
       if(!a) return;
-      openModal(null, { category:a.category, pages:a.pages, detail:a.detail, isMilestone:a.isMilestone });
+      const q = actQty(a);
+      openModal(null, { category:a.category, amount:q?q.amount:null, unit:q?q.unit:null, detail:a.detail, isMilestone:a.isMilestone });
     });
   });
 }
@@ -2093,21 +2202,28 @@ function getTodayProgress(category){
   const goal = appData.goals[category];
   if(!goal) return null;
   const day = effectiveTodayStr();
-  let amount = 0;
-  appData.activities.forEach(a=>{
-    if(a.category!==category || a.isMilestone || a.timelineDay!==day) return;
-    amount += goal.unit==='pages' ? (a.pages||0) : (a.durationMinutes||0);
-  });
+  let amount = 0, noData = false;
+  if(category==='sleep'){
+    // เป้าการนอน = ชั่วโมงนอนของ "คืนก่อนหน้าวันนี้" (นอนของวันก่อน → ตื่นของวันนี้) ถ้ายังไม่มีคู่นอน/ตื่นครบไม่เดาให้
+    const night = computeSleepNights().byWake[day];
+    amount = night ? night.minutes : 0;
+    noData = !night;
+  } else {
+    appData.activities.forEach(a=>{
+      if(a.category!==category || a.isMilestone || a.timelineDay!==day) return;
+      amount += actAmountForGoal(a, goal);
+    });
+  }
   const target = goal.target;
   const pct = target>0 ? Math.min(100, Math.round(amount/target*100)) : 0;
-  return { amount, target, unit: goal.unit, pct };
+  return { amount, target, unit: goal.unit, pct, noData };
 }
 
 /* แถบสตรีคเล็ก ๆ ท้ายหน้า "วันนี้" — ใช้ฟังก์ชันคำนวณเดิม (computeCategoryStreak) ไม่เก็บข้อมูลเพิ่ม */
 function renderTodayStreak(){
   const box = document.getElementById('todayStreak');
   try{
-    const cats = CATEGORY_ORDER.filter(c=>c!=='wake' && c!=='sleep' && c!=='milestone_other');
+    const cats = ['sleep'].concat(CATEGORY_ORDER.filter(c=>c!=='wake' && c!=='sleep' && c!=='milestone_other'));
     const sk = st => st.goalStreak || st.logStreak;
     const cur = st => sk(st).current, eq = st => sk(st).equivDays;
     const shown = cats.map(computeCategoryStreak)
@@ -2186,14 +2302,14 @@ function renderTodayGoals(){
   const box = document.getElementById('todayGoals');
   const reduced = prefersReducedMotion();
   const items = [];
-  CATEGORY_ORDER.forEach(cat=>{
+  GOAL_ORDER.forEach(cat=>{
     const progress = getTodayProgress(cat);
     if(!progress) return;
     const ratio = progress.target>0 ? progress.amount/progress.target : 0;
     items.push({ cat, progress, ratio, pct: Math.round(ratio*100), met: progress.pct>=100 });
   });
   // ไม่มีอะไรเปลี่ยน = ไม่ต้องสร้าง DOM ใหม่ (กันแอนิเมชันสะดุดตอนซิงค์/รีเรนเดอร์)
-  const sig = items.map(it=>[it.cat, it.progress.amount, it.progress.target, it.progress.unit].join(':')).join('|') || 'none';
+  const sig = items.map(it=>[it.cat, it.progress.amount, it.progress.target, it.progress.unit, it.progress.noData?1:0].join(':')).join('|') || 'none';
   if(box.dataset.sig===sig) return;
   box.dataset.sig = sig;
 
@@ -2207,15 +2323,17 @@ function renderTodayGoals(){
   const cards = items.map((it,i)=>{
     const { cat, progress, ratio, pct, met } = it;
     const color = CATEGORY_COLORS[cat] || '#8B939C';
-    const unitLabel = progress.unit==='pages' ? 'หน้า' : 'นาที';
+    const ringLabel = cat==='sleep' ? 'นอนเมื่อคืน' : CATEGORY_LABEL[cat];
     const over = pct>100;
     const prev = ringPrev[cat];
     const startRatio = reduced ? ratio : (prev ? prev.ratio : 0);
     const off = r => (RING_C*(1-Math.min(1,Math.max(0,r)))).toFixed(2);
     const startPct = Math.round(startRatio*100);
     fills.push({ cat, startRatio, ratio, over, startPct, pct });
-    const valueTxt = `${progress.amount.toLocaleString('th-TH')}/${progress.target.toLocaleString('th-TH')} ${unitLabel}`;
-    return `<div class="ring-card${met?' met':''}" data-cat="${cat}" style="--c:${color};--i:${i}" role="img" aria-label="${CATEGORY_LABEL[cat]} ${valueTxt} (${pct}%)">
+    const valueTxt = cat==='sleep'
+      ? (progress.noData ? 'ยังไม่มีข้อมูล' : `${fmtDurShort(progress.amount)}/${fmtDurShort(progress.target)}`)
+      : `${progress.amount.toLocaleString('th-TH')}/${progress.target.toLocaleString('th-TH')} ${unitLabelOf(progress.unit)}`;
+    return `<div class="ring-card${met?' met':''}" data-cat="${cat}" style="--c:${color};--i:${i}" role="img" aria-label="${ringLabel} ${valueTxt} (${pct}%)">
       <div class="ring-wrap">
         <svg class="ring" viewBox="0 0 128 128" aria-hidden="true">
           <circle class="ring-track" cx="64" cy="64" r="${RING_R}"/>
@@ -2224,7 +2342,7 @@ function renderTodayGoals(){
         </svg>
         <div class="ring-center">${startPct}%</div>
       </div>
-      <div class="ring-name"><span class="cat-dot" style="background:${color}"></span>${CATEGORY_LABEL[cat]}</div>
+      <div class="ring-name"><span class="cat-dot" style="background:${color}"></span>${ringLabel}</div>
       <div class="ring-value">${valueTxt}${met ? ' ✓' : ''}</div>
       ${over ? '<span class="ring-badge">เกินเป้า</span>' : ''}
     </div>`;
@@ -2326,7 +2444,8 @@ function captureFormValues(){
     modalType,
     timelineDay: document.getElementById('fTimelineDay').value,
     category: document.getElementById('fCategory').value,
-    pages: document.getElementById('fPages').value,
+    amount: document.getElementById('fAmount').value,
+    unit: getUnitValue(),
     detail: document.getElementById('fDetail').value,
     startH: document.getElementById('fStartTimeH').value,
     startM: document.getElementById('fStartTimeM').value,
@@ -2475,7 +2594,7 @@ document.getElementById('btnCopyYesterday').addEventListener('click', ()=>{
       durMin = Math.round((newEnd - newStart)/60000);
     }
     appData.activities.push({
-      id: nextId++, timelineDay: currentDay, category:a.category, pages:a.pages, detail:a.detail, isMilestone:a.isMilestone,
+      id: nextId++, timelineDay: currentDay, category:a.category, pages:a.pages, amount:(a.amount==null?null:a.amount), unit:(a.unit||null), detail:a.detail, isMilestone:a.isMilestone,
       startTime:a.startTime, startCrossesMidnight:a.startCrossesMidnight, startPrecision:a.startPrecision, startISO:newStart.toISOString(),
       endTime:a.endTime, endPrecision:a.endPrecision, endISO: newEnd?newEnd.toISOString():null, durationMinutes:durMin,
       createdAt:now, updatedAt:now
@@ -2550,7 +2669,7 @@ function getFrequentCombos(){
     .map(([key,count])=>{ const [category,minutes]=key.split('|'); return {category, minutes:+minutes, count}; });
 }
 
-const QUICK_LABEL = { reading:'อ่านหนังสือ', course:'เรียนคอร์ส', exercise:'ออกกำลังกาย', work:'ทำงาน', project:'ทำโปรเจกต์', other:'อื่น ๆ' };
+const QUICK_LABEL = { reading:'อ่านหนังสือ', course:'การเรียน', exercise:'ออกกำลังกาย', work:'ทำงาน', project:'ทำโปรเจกต์', other:'อื่น ๆ' };
 
 /* ชิปลัดโชว์เฉพาะตอนดู "วันนี้จริง" — เวลาที่เติมให้อิงตอนนี้ (จบ=ตอนนี้, เริ่ม=ตอนนี้-ระยะเวลา) ถ้าดูวันย้อนหลังจะไม่ตรงกับวันที่เปิดอยู่ */
 function renderQuickChips(){
@@ -2744,7 +2863,7 @@ function updateModalTypeUI(preserveCategory){
   const isMilestone = modalType==='milestone';
   document.getElementById('fieldEndTime').style.display = isMilestone ? 'none' : 'block';
   document.getElementById('fieldReverseCalc').style.display = isMilestone ? 'none' : 'block';
-  document.getElementById('fieldPages').style.display = isMilestone ? 'none' : 'block';
+  document.getElementById('fieldAmount').style.display = isMilestone ? 'none' : 'block';
   document.getElementById('fieldDetail').style.display = isMilestone ? 'none' : 'block';
   document.getElementById('lblStart').textContent = isMilestone ? 'เวลา *' : 'เวลาเริ่ม *';
   populateCategoryOptions(isMilestone, preserveCategory);
@@ -2836,6 +2955,49 @@ document.getElementById('fEndTimeM').addEventListener('change', updateEndCrossSu
 document.getElementById('fEndCross').addEventListener('change', ()=>{ endCrossTouchedByUser = true; updateReverseDateHint(); });
 document.getElementById('fUseReverse').addEventListener('change', ()=>{ if(document.getElementById('fUseReverse').checked) updateEndCrossSuggestion(); });
 
+/* ---- ช่อง "จำนวน + หน่วย" ในฟอร์มกิจกรรม ---- */
+const UNIT_CUSTOM = '__custom__';
+let unitTouched = false;   // ผู้ใช้เลือกหน่วยเองแล้ว — ไม่เปลี่ยนหน่วยตามหมวดอัตโนมัติ
+function getKnownUnits(){
+  const set = new Set(UNIT_PRESETS);
+  appData.activities.forEach(a=>{ if(a.unit) set.add(a.unit); });
+  Object.keys(appData.goals).forEach(k=>{ const g = appData.goals[k]; if(g && g.unit && g.unit!=='minutes') set.add(goalUnitOf(g)); });
+  return Array.from(set);
+}
+/* หน่วยตั้งต้นของหมวด: หน่วยของเป้า (ถ้าไม่ใช่นาที) → หน่วยที่ใช้ล่าสุดในหมวดนี้ → "หน้า" */
+function defaultUnitForCategory(cat){
+  const g = appData.goals[cat];
+  if(g && g.unit!=='minutes') return goalUnitOf(g);
+  let best = null;
+  appData.activities.forEach(a=>{ if(a.category===cat && actQty(a) && (!best || a.startISO>best.startISO)) best = a; });
+  return best ? actQty(best).unit : 'หน้า';
+}
+function toggleUnitCustom(){
+  document.getElementById('fUnitCustom').style.display = document.getElementById('fUnit').value===UNIT_CUSTOM ? 'block' : 'none';
+}
+function populateUnitOptions(selected){
+  const sel = document.getElementById('fUnit');
+  const units = getKnownUnits();
+  if(selected && !units.includes(selected)) units.push(selected);
+  sel.innerHTML = units.map(u=>`<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join('')
+    + `<option value="${UNIT_CUSTOM}">อื่น ๆ (พิมพ์เอง)…</option>`;
+  sel.value = selected || units[0];
+  toggleUnitCustom();
+}
+function getUnitValue(){
+  const v = document.getElementById('fUnit').value;
+  return v===UNIT_CUSTOM ? document.getElementById('fUnitCustom').value.trim() : v;
+}
+document.getElementById('fUnit').addEventListener('change', ()=>{
+  unitTouched = true;
+  toggleUnitCustom();
+  if(document.getElementById('fUnit').value===UNIT_CUSTOM) document.getElementById('fUnitCustom').focus();
+});
+document.getElementById('fCategory').addEventListener('change', ()=>{
+  if(unitTouched || document.getElementById('fAmount').value.trim()) return;
+  populateUnitOptions(defaultUnitForCategory(document.getElementById('fCategory').value));
+});
+
 function openModal(id, prefill){
   editingId = id;
   forceConfirmOnClose = false;
@@ -2852,7 +3014,11 @@ function openModal(id, prefill){
   updateModalTypeUI(a ? a.category : (pre ? pre.category : null));
 
   document.getElementById('fTimelineDay').value = a ? a.timelineDay : currentDay;
-  document.getElementById('fPages').value = a && a.pages ? a.pages : ((pre && pre.pages) ? pre.pages : '');
+  const qty = a ? actQty(a) : ((pre && pre.amount) ? { amount:pre.amount, unit:pre.unit } : null);
+  document.getElementById('fAmount').value = qty ? qty.amount : '';
+  document.getElementById('fUnitCustom').value = '';
+  unitTouched = !!qty;
+  populateUnitOptions(qty && qty.unit ? qty.unit : defaultUnitForCategory(document.getElementById('fCategory').value));
   document.getElementById('fDetail').value = a ? (a.detail||'') : (pre ? (pre.detail||'') : '');
   const nowDate = new Date();
   const defaultTime = fmtHM(nowDate);
@@ -2894,17 +3060,22 @@ document.getElementById('btnModalSave').addEventListener('click', ()=>{
   // milestone ไม่มีช่อง pages/detail แต่ช่อง input ยังอยู่ใน DOM (แค่ซ่อน) — เดิมอ่านค่าจากช่องนี้เสมอ
   // ไม่ว่าจะเป็น milestone หรือไม่ ทำให้ pages/detail ที่เคยกรอกไว้ก่อนสลับประเภทรั่วเข้าไปติดกับ milestone
   // ซึ่งไปปนกับสถิติ totalPages โดยไม่ตั้งใจ จึงบังคับเป็นค่าว่างเสมอเมื่อเป็น milestone
-  const pagesRaw = isMilestone ? '' : document.getElementById('fPages').value.trim();
+  const amountRaw = isMilestone ? '' : document.getElementById('fAmount').value.trim();
   // เช็คด้วย regex แบบเดียวกับ duration hours/minutes ก่อน parseInt เสมอ ไม่งั้นค่าทศนิยม เช่น "3.5"
   // จะถูก parseInt ตัดเหลือ "3" แบบเงียบๆ โดยไม่มี error/warning ทั้งที่ validate ช่องอื่นเข้มงวดกว่านี้
-  if(pagesRaw && !/^\d+$/.test(pagesRaw)){
-    return showErr('จำนวนหน้าต้องเป็นจำนวนเต็มไม่ติดลบ (ไม่รองรับทศนิยม)');
+  if(amountRaw && !/^\d+$/.test(amountRaw)){
+    return showErr('จำนวนต้องเป็นจำนวนเต็มไม่ติดลบ (ไม่รองรับทศนิยม)');
   }
-  const pages = pagesRaw ? parseInt(pagesRaw,10) : null;
+  let amount = amountRaw ? parseInt(amountRaw,10) : null;
+  if(amount===0) amount = null;
+  let unit = null;
+  if(amount){
+    unit = getUnitValue();
+    if(!unit) return showErr('กรุณาระบุหน่วยของจำนวน (เช่น ชุด / บท / หน้า)');
+    if(unit.length>UNIT_MAX_LEN) return showErr(`ชื่อหน่วยต้องไม่เกิน ${UNIT_MAX_LEN} ตัวอักษร`);
+  }
+  const pages = (amount && unit==='หน้า') ? amount : null;   // เก็บคู่กับ pages เดิมเมื่อเป็นหน่วย "หน้า" ให้ข้อมูล/เครื่องเก่ายังอ่านได้
   const detail = isMilestone ? '' : document.getElementById('fDetail').value.trim();
-  if(pages!=null && (isNaN(pages) || pages<0)){
-    return showErr('จำนวนหน้าต้องเป็นจำนวนเต็มไม่ติดลบ');
-  }
 
   let startTime, startCrosses, startPrecision, startISO;
   let endTime=null, endPrecision=null, endISO=null, durMin=null;
@@ -2986,14 +3157,14 @@ document.getElementById('btnModalSave').addEventListener('click', ()=>{
     const a = appData.activities.find(x=>x.id===editingId);
     oldDay = a.timelineDay;
     Object.assign(a, {
-      timelineDay, category, pages, detail, isMilestone,
+      timelineDay, category, pages, amount, unit, detail, isMilestone,
       startTime, startCrossesMidnight: startCrosses, startPrecision, startISO,
       endTime, endPrecision, endISO, durationMinutes: durMin,
       updatedAt: now
     });
   } else {
     appData.activities.push({
-      id: nextId++, timelineDay, category, pages, detail, isMilestone,
+      id: nextId++, timelineDay, category, pages, amount, unit, detail, isMilestone,
       startTime, startCrossesMidnight: startCrosses, startPrecision, startISO,
       endTime, endPrecision, endISO, durationMinutes: durMin,
       createdAt: now, updatedAt: now
@@ -3106,7 +3277,9 @@ function normalizeCategoryKey(cat){
 function renderStats(){
   const totalDays = Object.keys(appData.days).length;
   const totalActivities = appData.activities.filter(a=>!a.isMilestone).length;
-  const totalPages = appData.activities.reduce((s,a)=>s+(a.isMilestone?0:(a.pages||0)),0);
+  const unitSums = {};
+  appData.activities.forEach(a=>{ const q = actQty(a); if(q) unitSums[q.unit] = (unitSums[q.unit]||0) + q.amount; });
+  const totalPages = unitSums['หน้า'] || 0;
 
   const catTotals = {};
   appData.activities.forEach(a=>{
@@ -3150,42 +3323,314 @@ function renderStats(){
       </div>`;
     }).join('');
   document.getElementById('catStats').innerHTML = catRows || `<span class="empty-inline">ยังไม่มีข้อมูลเวลาแยกตามหมวดหมู่</span>`;
+  const unitKeys = Object.keys(unitSums).sort((x,y)=>unitSums[y]-unitSums[x]);
+  document.getElementById('unitTotals').innerHTML = unitKeys.length
+    ? `<span class="unit-totals-lbl">ปริมาณสะสมแยกตามหน่วย</span>` + unitKeys.map(u=>`<span class="unit-chip"><b>${unitSums[u].toLocaleString('th-TH')}</b> ${escapeHtml(u)}</span>`).join('')
+    : '';
 
   renderStreak();
   renderOverview();
   renderSleepStats();
+  renderLifeClock();
   renderTrendChart();
   renderYearMap();
 }
+
+/* ============================================================
+   8b. การนอน + นาฬิกาชีวิต 24 ชม. (อ่านข้อมูลเดิมล้วน ๆ ไม่เก็บอะไรเพิ่มลงไฟล์ข้อมูล)
+   ============================================================ */
+/* จับคู่ "นอน" ของ Timeline Day หนึ่งกับ "ตื่น" ของ Timeline Day ถัดไป = การนอน 1 คืน (นับเป็นของวันที่ตื่น)
+   ไม่เดาถ้าไม่มีคู่ครบ และตัดคืนที่ยาวผิดปกติ (>16 ชม.) ทิ้งเหมือนสถิติการนอนเดิม */
+function computeSleepNights(){
+  const wakeByDay = {}, sleepByDay = {};
+  appData.activities.forEach(a=>{
+    if(!a.isMilestone) return;
+    if(a.category==='wake'){
+      if(!wakeByDay[a.timelineDay] || a.startISO < wakeByDay[a.timelineDay].startISO) wakeByDay[a.timelineDay] = a;
+    } else if(a.category==='sleep'){
+      if(!sleepByDay[a.timelineDay] || a.startISO > sleepByDay[a.timelineDay].startISO) sleepByDay[a.timelineDay] = a;
+    }
+  });
+  const list = [], byWake = {};
+  Object.keys(sleepByDay).forEach(d=>{
+    const w = wakeByDay[addDaysToDateStr(d,1)];
+    if(!w) return;
+    const sleepMs = new Date(sleepByDay[d].startISO).getTime();
+    const wakeMs = new Date(w.startISO).getTime();
+    const minutes = Math.round((wakeMs - sleepMs)/60000);
+    if(!(minutes>0 && minutes<16*60)) return;
+    const night = { wakeDay:w.timelineDay, sleepDay:d, sleepMs, wakeMs, minutes };
+    list.push(night);
+    byWake[night.wakeDay] = night;
+  });
+  list.sort((x,y)=> x.wakeDay < y.wakeDay ? -1 : (x.wakeDay > y.wakeDay ? 1 : 0));
+  return { list, byWake };
+}
+
+/* streak การนอน: logStreak = คืนที่มีข้อมูลครบติดต่อกัน, goalStreak = คืนที่นอนถึงเป้าติดต่อกัน (ถ้าตั้งเป้าไว้) */
+function computeSleepStreak(){
+  const nights = computeSleepNights().list;
+  const goal = appData.goals.sleep || null;
+  const logStreak = streakFromDates(nights.map(n=>n.wakeDay));
+  const goalStreak = goal ? streakFromDates(nights.filter(n=>n.minutes>=goal.target).map(n=>n.wakeDay)) : null;
+  return { category:'sleep', totalCount:nights.length, logStreak, goalStreak, goal };
+}
+
+/* ---- นาฬิกาชีวิต: แต่ละวันปฏิทิน 1440 นาที → หมวดที่ครอบครองนาทีนั้น (-1 = ไม่ได้บันทึก)
+   ลำดับสิทธิ์: กิจกรรมที่เริ่มก่อนได้ก่อน (ส่วนที่ซ้อนกันถูกตัดออก ไม่นับซ้ำ) แล้วช่วงนอนเติมนาทีที่เหลือ
+   ช่วงนอน = นอน→ตื่นที่จับคู่ได้เท่านั้น แกนเป็นวันปฏิทิน 00:00–24:00 กิจกรรมข้ามเที่ยงคืนจึงถูกตัดไปอยู่ต้น/ท้ายวง */
+const CLOCK_ORDER = ['sleep'].concat(CATEGORY_ORDER);   // index ในอาร์เรย์นาที (0 = นอน)
+const CLOCK_DOW = ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+let clockRangeKey = 7;
+
+function clockLabel(idx){ return idx===0 ? 'นอน' : (CATEGORY_LABEL[CLOCK_ORDER[idx]] || CLOCK_ORDER[idx]); }
+function clockColor(idx){ return CATEGORY_COLORS[CLOCK_ORDER[idx]] || '#8B939C'; }
+function fmtMinOfDay(m){ return m>=1440 ? '24:00' : `${pad2(Math.floor(m/60))}:${pad2(m%60)}`; }
+function dayStartMs(ds){ const p = ds.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]).getTime(); }
+
+function clockSources(){
+  const acts = [];
+  appData.activities.forEach(a=>{
+    if(a.isMilestone || !a.endISO) return;
+    const st = new Date(a.startISO).getTime(), en = new Date(a.endISO).getTime();
+    if(isNaN(st) || isNaN(en) || en<=st) return;
+    acts.push({ startMs:st, endMs:en, idx: CLOCK_ORDER.indexOf(normalizeCategoryKey(a.category)) });
+  });
+  acts.sort((x,y)=>x.startMs-y.startMs);
+  const sl = computeSleepNights();
+  return { acts, nights: sl.list, byWake: sl.byWake };
+}
+function clockDayMinutes(ds, src){
+  const arr = new Int8Array(1440).fill(-1);
+  const t0 = dayStartMs(ds), t1 = t0 + 1440*60000;
+  const claim = (s0, e0, idx)=>{
+    const from = Math.max(0, Math.round((Math.max(s0,t0)-t0)/60000));
+    const to = Math.min(1440, Math.round((Math.min(e0,t1)-t0)/60000));
+    for(let m=from; m<to; m++){ if(arr[m]<0) arr[m] = idx; }
+  };
+  src.acts.forEach(x=>{ if(x.endMs>t0 && x.startMs<t1) claim(x.startMs, x.endMs, x.idx); });
+  src.nights.forEach(n=>{ if(n.wakeMs>t0 && n.sleepMs<t1) claim(n.sleepMs, n.wakeMs, 0); });
+  return arr;
+}
+function clockSegments(arr){
+  const segs = [];
+  let i = 0;
+  while(i<1440){
+    let j = i;
+    while(j<1440 && arr[j]===arr[i]) j++;
+    segs.push({ from:i, to:j, idx:arr[i] });
+    i = j;
+  }
+  return segs;
+}
+function clockTotals(arr){
+  const cat = new Array(CLOCK_ORDER.length).fill(0);
+  let none = 0;
+  for(let m=0;m<1440;m++){ if(arr[m]<0) none++; else cat[arr[m]]++; }
+  return { cat, none };
+}
+
+/* วงโดนัท 24 ชม. (SVG): 00:00 อยู่บนสุด วนตามเข็มนาฬิกา ช่วงไม่มีข้อมูล = วงเทาด้านหลัง */
+function clockSvg(segs, opts){
+  opts = opts || {};
+  const C = 110, RO = 88, RI = 58, RM = (RO+RI)/2;
+  const f = n => n.toFixed(2);
+  const pt = (r, m)=>{ const a = (m/1440)*2*Math.PI - Math.PI/2; return [C + r*Math.cos(a), C + r*Math.sin(a)]; };
+  const sector = (from, to)=>{
+    if(to-from>=1440) to = from + 1439.9;
+    const p0 = pt(RO,from), p1 = pt(RO,to), p2 = pt(RI,to), p3 = pt(RI,from);
+    const large = (to-from)>720 ? 1 : 0;
+    return `M${f(p0[0])} ${f(p0[1])}A${RO} ${RO} 0 ${large} 1 ${f(p1[0])} ${f(p1[1])}L${f(p2[0])} ${f(p2[1])}A${RI} ${RI} 0 ${large} 0 ${f(p3[0])} ${f(p3[1])}Z`;
+  };
+  let out = `<svg viewBox="0 0 220 220" role="img" aria-label="${escapeHtml(opts.aria || 'นาฬิกาชีวิต 24 ชั่วโมง')}">`;
+  out += `<circle class="clock-track" cx="${C}" cy="${C}" r="${RM}" stroke-width="${RO-RI}"/>`;
+  segs.forEach(sg=>{
+    if(sg.idx<0) return;
+    const tip = `${fmtMinOfDay(sg.from)}–${fmtMinOfDay(sg.to)} · ${clockLabel(sg.idx)}`;
+    out += `<path class="clock-seg" d="${sector(sg.from, sg.to)}" fill="${clockColor(sg.idx)}"><title>${escapeHtml(tip)}</title></path>`;
+  });
+  for(let h=0; h<24; h+=3){
+    const a = pt(RO, h*60), b = pt(RO+4, h*60);
+    out += `<line class="clock-tick" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+  }
+  [[0,'00'],[360,'06'],[720,'12'],[1080,'18']].forEach(pair=>{
+    const p = pt(RO+15, pair[0]);
+    out += `<text class="clock-lbl" x="${f(p[0])}" y="${f(p[1])}">${pair[1]}</text>`;
+  });
+  if(opts.nowMin!=null){
+    const a = pt(RI-5, opts.nowMin), b = pt(RO+5, opts.nowMin);
+    out += `<line class="clock-now" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+  }
+  if(opts.center){
+    out += `<text class="clock-c1" x="${C}" y="${C-2}">${escapeHtml(opts.center[0])}</text><text class="clock-c2" x="${C}" y="${C+14}">${escapeHtml(opts.center[1])}</text>`;
+  }
+  return out + '</svg>';
+}
+
+/* mins[i] = นาทีของหมวด i (ค่าเฉลี่ยก็ได้) เรียงมากไปน้อย ตามด้วยแถว "ไม่ได้บันทึก" สีเทา */
+function clockLegendHtml(mins, noneMin){
+  const rows = [];
+  mins.forEach((m,i)=>{ if(m>=0.5) rows.push({ i, m:Math.round(m) }); });
+  rows.sort((x,y)=>y.m-x.m);
+  const pct = m => Math.round(m/1440*100);
+  return rows.map(r=>`<div class="clock-row"><span class="dot" style="background:${clockColor(r.i)}"></span><span>${escapeHtml(clockLabel(r.i))}</span><span class="t">${fmtDur(r.m)}</span><span class="p">${pct(r.m)}%</span></div>`).join('')
+    + `<div class="clock-row none"><span class="dot"></span><span>ไม่ได้บันทึก</span><span class="t">${fmtDur(Math.round(noneMin))}</span><span class="p">${pct(noneMin)}%</span></div>`;
+}
+
+/* นาฬิกาของวันที่กำลังดูอยู่ในหน้า "วันนี้" */
+function renderTodayClock(){
+  const box = document.getElementById('todayClock');
+  if(!box) return;
+  try{
+    const src = clockSources();
+    const arr = clockDayMinutes(currentDay, src);
+    const tot = clockTotals(arr);
+    const tracked = 1440 - tot.none;
+    let nowMin = null;
+    if(currentDay===todayStr()){ const n = new Date(); nowMin = n.getHours()*60 + n.getMinutes(); }
+    const svg = clockSvg(clockSegments(arr), {
+      nowMin,
+      center: tracked ? [fmtDurShort(tracked), 'บันทึกแล้วจาก 24 ชม.'] : ['ไม่มีข้อมูล', 'วันนี้ยังไม่ได้บันทึก'],
+      aria: `นาฬิกาชีวิต 24 ชั่วโมง ${weekdayLabel(currentDay)}`
+    });
+    const night = src.byWake[currentDay];
+    const goal = appData.goals.sleep;
+    let note;
+    if(night){
+      note = `<b>นอนก่อนเริ่มวันนี้</b> ${fmtDur(night.minutes)} (${fmtHM(new Date(night.sleepMs))} → ${fmtHM(new Date(night.wakeMs))})`;
+      if(goal){
+        const diff = night.minutes - goal.target;
+        note += diff>=0 ? ` · ถึงเป้า ${fmtDur(goal.target)} ✓` : ` · ขาดอีก ${fmtDur(-diff)} จากเป้า ${fmtDur(goal.target)}`;
+      }
+    } else {
+      note = 'ยังคำนวณการนอนก่อนวันนี้ไม่ได้ — ต้องบันทึก "นอน" ของคืนก่อนและ "ตื่น" ของวันนี้ ถึงจะแสดงให้ (ไม่เดาให้)';
+    }
+    box.innerHTML = `<div class="clock-head">
+        <div class="clock-title">นาฬิกาชีวิต 24 ชม.</div>
+        <div class="clock-sub">${escapeHtml(weekdayLabel(currentDay))} · แกนตามวันปฏิทิน 00:00–24:00</div>
+      </div>
+      <div class="clock-body">
+        <div class="clock-svg">${svg}</div>
+        <div class="clock-legend">${clockLegendHtml(tot.cat, tot.none)}</div>
+      </div>
+      <div class="clock-note">${note}</div>`;
+  }catch(e){ console.error('renderTodayClock failed', e); box.innerHTML = ''; }
+}
+
+/* หน้าสถิติ: แท่ง 24 ชม. รายวัน (ล่าสุดอยู่บน) + วันเฉลี่ย (วงนาฬิกา + ชม./วันต่อหมวด) */
+function renderLifeClock(){
+  const avgBox = document.getElementById('lifeClockAvg');
+  const rowsBox = document.getElementById('lifeClockRows');
+  if(!avgBox || !rowsBox) return;
+  document.querySelectorAll('#clockRangeToggle button').forEach(b=>b.classList.toggle('active', b.dataset.range===String(clockRangeKey)));
+  try{
+    const src = clockSources();
+    const calToday = todayStr();
+    const data = [];
+    for(let i=0;i<clockRangeKey;i++){
+      const ds = addDaysToDateStr(calToday, -i);
+      const arr = clockDayMinutes(ds, src);
+      data.push({ ds, arr, segs:clockSegments(arr), tot:clockTotals(arr) });
+    }
+    const full = data.filter(d=>d.ds!==calToday && d.tot.none<1440);   // วันที่จบแล้วและมีข้อมูล
+
+    if(!full.length){
+      avgBox.innerHTML = `<span class="empty-inline">ยังไม่มีวันที่จบแล้วและมีข้อมูลในช่วงนี้ — บันทึกกิจกรรมพร้อมเวลา นอน/ตื่น แล้วนาฬิกาจะขึ้นที่นี่</span>`;
+    } else {
+      const n = full.length;
+      const sums = new Array(CLOCK_ORDER.length).fill(0);
+      let noneSum = 0;
+      full.forEach(d=>{ d.tot.cat.forEach((m,i)=>{ sums[i] += m; }); noneSum += d.tot.none; });
+      const thr = Math.min(n, Math.max(2, Math.ceil(n*0.3)));   // ต้องเจอหมวดเดิมในนาทีเดียวกันอย่างน้อย 30% ของวัน (ขั้นต่ำ 2 วัน)
+      const cons = new Int8Array(1440).fill(-1);
+      const counts = new Array(CLOCK_ORDER.length);
+      for(let m=0;m<1440;m++){
+        counts.fill(0);
+        full.forEach(d=>{ const v = d.arr[m]; if(v>=0) counts[v]++; });
+        let bi = -1, bc = 0;
+        for(let i=0;i<counts.length;i++){ if(counts[i]>bc){ bc = counts[i]; bi = i; } }
+        if(bi>=0 && bc>=thr) cons[m] = bi;
+      }
+      const avgTracked = (1440*n - noneSum)/n;
+      const svg = clockSvg(clockSegments(cons), {
+        center: [fmtDurShort(Math.round(avgTracked)), 'เฉลี่ยบันทึก/วัน'],
+        aria: 'นาฬิกาชีวิตวันเฉลี่ย 24 ชั่วโมง'
+      });
+      avgBox.innerHTML = `<div class="clock-body">
+          <div class="clock-svg">${svg}</div>
+          <div class="clock-legend">
+            <div class="clock-sub" style="margin-bottom:2px;">ค่าเฉลี่ยต่อวัน · ${n} วันที่มีข้อมูล (ไม่นับวันนี้)</div>
+            ${clockLegendHtml(sums.map(v=>v/n), noneSum/n)}
+          </div>
+        </div>
+        <div class="clock-note">วงนาฬิกา = ช่วงเวลาที่ทำหมวดเดิมซ้ำกันบ่อยที่สุด (อย่างน้อย ${thr} วัน) · สีเทา = ไม่ได้บันทึกหรือไม่สม่ำเสมอ</div>`;
+    }
+
+    const axis = `<div class="cl-axis"><span style="left:0%">00</span><span style="left:25%">06</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24</span></div>`;
+    const rows = data.map(d=>{
+      const p = d.ds.split('-').map(Number);
+      const lbl = `${p[2]}/${p[1]} ${CLOCK_DOW[new Date(p[0], p[1]-1, p[2]).getDay()]}`;
+      const segHtml = d.segs.filter(sg=>sg.idx>=0).map(sg=>{
+        const tip = `${fmtMinOfDay(sg.from)}–${fmtMinOfDay(sg.to)} · ${clockLabel(sg.idx)}`;
+        return `<i style="left:${(sg.from/14.4).toFixed(3)}%;width:${((sg.to-sg.from)/14.4).toFixed(3)}%;background:${clockColor(sg.idx)}" title="${escapeHtml(tip)}"></i>`;
+      }).join('');
+      return `<div class="cl-row"><span class="cl-lbl">${lbl}</span><div class="cl-track">${segHtml}</div></div>`;
+    }).join('');
+    rowsBox.innerHTML = `<div class="cl-wrap">${axis}<div class="cl-rows">${rows}</div></div>`;
+  }catch(e){ console.error('renderLifeClock failed', e); avgBox.innerHTML = ''; rowsBox.innerHTML = ''; }
+}
+document.getElementById('clockRangeToggle').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-range]');
+  if(!btn) return;
+  clockRangeKey = parseInt(btn.dataset.range, 10);
+  renderLifeClock();
+});
 
 /* ---- Goals modal: ตั้งเป้าหมายต่อหมวดหมู่ (นาที/วัน ทุกหมวด ยกเว้น "อ่านหนังสือ" เลือกได้ นาที/หน้า) ---- */
 const goalsOverlay = document.getElementById('goalsOverlay');
 
 function openGoalsModal(){
-  document.getElementById('goalsFieldList').innerHTML = DURATION_CATEGORIES.map(cat=>{
+  const units = getKnownUnits();
+  const sleepGoal = appData.goals.sleep;
+  const sleepHours = sleepGoal ? +(sleepGoal.target/60).toFixed(2) : '';
+  const sleepRow = `<div class="field goal-field" data-category="sleep">
+      <label>😴 การนอน — นอนอย่างน้อย (ต่อคืน)</label>
+      <div class="row2">
+        <input type="number" min="0" max="16" step="0.25" class="goal-target-input" placeholder="0 = ไม่ตั้งเป้า" value="${sleepHours}">
+        <div class="goal-unit-fixed">ชั่วโมง/คืน</div>
+      </div>
+      <div class="hint">นับจาก "นอน" ของคืนก่อน → "ตื่น" ของวันนั้น ต้องบันทึกทั้งสองอย่างถึงจะคำนวณให้</div>
+    </div>`;
+  const catRows = DURATION_CATEGORIES.map(cat=>{
     const goal = appData.goals[cat.value];
     const targetVal = goal ? goal.target : '';
-    const unit = (goal && goal.unit) || (cat.value==='reading' ? 'pages' : 'minutes');
+    const curUnit = goal ? (goal.unit==='minutes' ? 'minutes' : goalUnitOf(goal)) : (cat.value==='reading' ? 'หน้า' : 'minutes');
     const dpwVal = (goal && goal.daysPerWeek) || 7;
-    const unitControl = cat.value==='reading'
-      ? `<select class="goal-unit-select">
-          <option value="minutes"${unit==='minutes'?' selected':''}>นาที/วัน</option>
-          <option value="pages"${unit==='pages'?' selected':''}>หน้า/วัน</option>
-        </select>`
-      : `<div class="goal-unit-fixed">นาที/วัน</div>`;
+    const unitOpts = [`<option value="minutes"${curUnit==='minutes'?' selected':''}>นาที/วัน</option>`]
+      .concat(units.map(u=>`<option value="${escapeHtml(u)}"${curUnit===u?' selected':''}>${escapeHtml(u)}/วัน</option>`))
+      .concat([`<option value="${UNIT_CUSTOM}">อื่น ๆ (พิมพ์หน่วยเอง)…</option>`]).join('');
     return `<div class="field goal-field" data-category="${cat.value}">
       <label>${cat.label}</label>
       <div class="row2">
         <input type="number" min="0" step="1" class="goal-target-input" placeholder="0 = ไม่ตั้งเป้า" value="${targetVal}">
-        ${unitControl}
+        <select class="goal-unit-select">${unitOpts}</select>
       </div>
+      <input type="text" class="goal-unit-custom" maxlength="${UNIT_MAX_LEN}" placeholder="พิมพ์หน่วย เช่น หัวข้อ" autocomplete="off" style="display:none;margin-top:8px;">
       <div class="goal-dpw"><label>วันต่อสัปดาห์</label>
         <select class="goal-dpw-select">${[1,2,3,4,5,6,7].map(n=>`<option value="${n}"${n===dpwVal?' selected':''}>${n===7?'ทุกวัน (7)':n+' วัน/สัปดาห์'}</option>`).join('')}</select>
       </div>
     </div>`;
   }).join('');
+  document.getElementById('goalsFieldList').innerHTML = sleepRow + catRows;
   goalsOverlay.classList.add('active');
 }
+document.getElementById('goalsFieldList').addEventListener('change', e=>{
+  const sel = e.target.closest ? e.target.closest('.goal-unit-select') : null;
+  if(!sel) return;
+  const custom = sel.closest('.goal-field').querySelector('.goal-unit-custom');
+  custom.style.display = sel.value===UNIT_CUSTOM ? 'block' : 'none';
+  if(sel.value===UNIT_CUSTOM) custom.focus();
+});
 function closeGoalsModal(){ goalsOverlay.classList.remove('active'); }
 
 document.getElementById('btnSetGoals').addEventListener('click', openGoalsModal);
@@ -3193,20 +3638,36 @@ document.getElementById('btnGoalsCancel').addEventListener('click', closeGoalsMo
 bindBackdropClose(goalsOverlay, closeGoalsModal);
 document.getElementById('btnGoalsSave').addEventListener('click', ()=>{
   const newGoals = {};
+  let bad = null;
   document.querySelectorAll('#goalsFieldList .goal-field').forEach(row=>{
+    if(bad) return;
     const cat = row.dataset.category;
-    const targetVal = parseInt(row.querySelector('.goal-target-input').value, 10);
+    const rawTarget = row.querySelector('.goal-target-input').value;
+    if(cat==='sleep'){
+      const h = parseFloat(rawTarget);
+      if(!h || h<=0) return;   // 0 หรือว่าง = ไม่ตั้งเป้าการนอน
+      if(h>16){ bad = 'เป้าการนอนต้องไม่เกิน 16 ชั่วโมงต่อคืน'; return; }
+      newGoals.sleep = { unit:'minutes', target: Math.round(h*60) };
+      return;
+    }
+    const targetVal = parseInt(rawTarget, 10);
     if(!targetVal || targetVal<=0) return; // 0 หรือว่าง = ไม่ตั้งเป้าหมวดนี้
-    const unitSelect = row.querySelector('.goal-unit-select');
-    newGoals[cat] = { unit: unitSelect ? unitSelect.value : 'minutes', target: targetVal };
+    let unit = row.querySelector('.goal-unit-select').value;
+    if(unit===UNIT_CUSTOM) unit = row.querySelector('.goal-unit-custom').value.trim();
+    if(!unit){ bad = `กรุณาพิมพ์หน่วยของเป้า "${CATEGORY_LABEL[cat]||cat}"`; return; }
+    if(unit.length>UNIT_MAX_LEN){ bad = `ชื่อหน่วยต้องไม่เกิน ${UNIT_MAX_LEN} ตัวอักษร`; return; }
+    if(unit==='นาที') unit = 'minutes';
+    if(unit==='หน้า') unit = 'pages';   // คีย์เดิมของหน่วย "หน้า" ให้ข้อมูลเป้าเก่าใช้ต่อได้
+    newGoals[cat] = { unit, target: targetVal };
     const dpw = parseInt(row.querySelector('.goal-dpw-select').value, 10);
     if(dpw>=1 && dpw<7) newGoals[cat].daysPerWeek = dpw;
   });
+  if(bad){ showToast(bad); return; }
   appData.goals = newGoals;
   scheduleSave();
   closeGoalsModal();
-  renderStreak();
-  renderTodayGoals();
+  renderToday();
+  renderStats();
   showToast('บันทึกเป้าหมายแล้ว');
 });
 
@@ -3275,12 +3736,21 @@ function renderSleepStats(){
     grid.innerHTML = `<div class="stat-card" style="grid-column:1/-1;"><span class="empty-inline">ยังไม่มีข้อมูล milestone "ตื่น"/"นอน" ให้คำนวณสถิติการนอน</span></div>`;
     return;
   }
+  const goalCard = [];
+  const sleepGoal = appData.goals.sleep;
+  if(sleepGoal){
+    const recent = computeSleepNights().list.slice(-30);
+    if(recent.length){
+      const hit = recent.filter(n=>n.minutes>=sleepGoal.target).length;
+      goalCard.push([`${hit}/${recent.length} คืน`, `นอนถึงเป้า ${fmtDur(sleepGoal.target)} (${recent.length} คืนล่าสุด)`]);
+    }
+  }
   grid.innerHTML = [
     [minutesToHM(s.avgWake), 'เวลาตื่นเฉลี่ย'],
     [minutesToHM(s.avgSleep), 'เวลาเข้านอนเฉลี่ย'],
     [s.avgSleepHours!=null ? s.avgSleepHours.toFixed(1)+' ชม.' : '—', 'ชั่วโมงนอนเฉลี่ย'],
     [s.wakeConsistency!=null ? '± '+s.wakeConsistency+' นาที' : '—', 'ความสม่ำเสมอของเวลาตื่น'],
-  ].map(([num,lbl])=>`<div class="stat-card"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`).join('');
+  ].concat(goalCard).map(([num,lbl])=>`<div class="stat-card"><div class="num">${num}</div><div class="lbl">${lbl}</div></div>`).join('');
 }
 
 /* หา current/longest streak จากลิสต์วันที่ (YYYY-MM-DD, sort แล้ว) ที่ "ทำสำเร็จ" ตามเงื่อนไขใดเงื่อนไขหนึ่ง
@@ -3336,6 +3806,7 @@ function weeklyStreak(goalDates, need){
    ของทั้งวัน — logStreak: วันที่มี activity อย่างน้อย 1 รายการของ category นั้น (เหมือนเดิม)
    goalStreak (ถ้าตั้งเป้าไว้): วันที่ผลรวมของ category นั้นถึงเป้าที่ตั้งไว้ (appData.goals) */
 function computeCategoryStreak(category){
+  if(category==='sleep') return computeSleepStreak();
   const logDates = new Set();
   appData.activities.forEach(a=>{ if(a.category===category) logDates.add(a.timelineDay); });
   const totalCount = appData.activities.filter(a=>a.category===category).length;
@@ -3347,7 +3818,7 @@ function computeCategoryStreak(category){
     const sums = {};
     appData.activities.forEach(a=>{
       if(a.category!==category || a.isMilestone) return;
-      const v = goal.unit==='pages' ? (a.pages||0) : (a.durationMinutes||0);
+      const v = actAmountForGoal(a, goal);
       sums[a.timelineDay] = (sums[a.timelineDay]||0) + v;
     });
     const goalDates = Object.entries(sums).filter(([,v])=>v>=goal.target).map(([d])=>d).sort();
@@ -3398,7 +3869,7 @@ function flameFor(cat, sk){
 }
 
 function renderStreak(){
-  const durationCats = CATEGORY_ORDER.filter(c=>c!=='wake' && c!=='sleep' && c!=='milestone_other');
+  const durationCats = ['sleep'].concat(CATEGORY_ORDER.filter(c=>c!=='wake' && c!=='sleep' && c!=='milestone_other'));
   let stats = durationCats.map(computeCategoryStreak).filter(s=>s.totalCount>0);
   const skOf = s => s.goalStreak || s.logStreak;
   const sortKey = s => skOf(s).equivDays;
@@ -3430,7 +3901,7 @@ function renderStreak(){
         <div class="streak-card-cat"><span><span class="streak-card-dot" style="background:${color}"></span>${label}</span></div>
         <div class="streak-main">${fl.icon}<div class="streak-num">${g.current.toLocaleString('th-TH')}${wk ? '<span class="streak-unit"> สัปดาห์</span>' : ''}</div></div>
         <div class="streak-lbl">${wk ? `สัปดาห์นี้ ${g.thisWeekHits}/${g.needed} วัน` : 'ถึงเป้าติดต่อกัน'}</div>
-        <div class="streak-sub">สถิติสูงสุด <b>${g.longest.toLocaleString('th-TH')}</b> ${wk ? 'สัปดาห์' : 'วัน'} · บันทึกแล้ว ${s.totalCount.toLocaleString('th-TH')} ครั้ง</div>
+        <div class="streak-sub">สถิติสูงสุด <b>${g.longest.toLocaleString('th-TH')}</b> ${wk ? 'สัปดาห์' : 'วัน'} · บันทึกแล้ว ${s.totalCount.toLocaleString('th-TH')} ${s.category==='sleep' ? 'คืน' : 'ครั้ง'}</div>
       </div>`;
     }
 
@@ -3439,7 +3910,7 @@ function renderStreak(){
       <div class="streak-card-cat"><span class="streak-card-dot" style="background:${color}"></span>${label}</div>
       <div class="streak-main">${fl.icon}<div class="streak-num">${s.logStreak.current.toLocaleString('th-TH')}</div></div>
       <div class="streak-lbl">วันติดต่อกันล่าสุด</div>
-      <div class="streak-sub">สถิติสูงสุด <b>${s.logStreak.longest.toLocaleString('th-TH')}</b> วัน · บันทึกแล้ว ${s.totalCount.toLocaleString('th-TH')} ครั้ง</div>
+      <div class="streak-sub">สถิติสูงสุด <b>${s.logStreak.longest.toLocaleString('th-TH')}</b> วัน · บันทึกแล้ว ${s.totalCount.toLocaleString('th-TH')} ${s.category==='sleep' ? 'คืน' : 'ครั้ง'}</div>
     </div>`;
   }).join('');
 
@@ -3476,7 +3947,7 @@ function computeCategoryOverview(cat, today){
     appData.activities.forEach(a=>{
       if(a.isMilestone || normalizeCategoryKey(a.category)!==cat) return;
       if(a.timelineDay && (!catFirst || a.timelineDay<catFirst)) catFirst = a.timelineDay;
-      sums[a.timelineDay] = (sums[a.timelineDay]||0) + (goal.unit==='pages' ? (a.pages||0) : (a.durationMinutes||0));
+      sums[a.timelineDay] = (sums[a.timelineDay]||0) + actAmountForGoal(a, goal);
     });
     if(catFirst){
       const end = (sums[today]||0) >= goal.target ? today : addDaysToDateStr(today,-1);
@@ -4018,10 +4489,12 @@ function localDateTimeStr(iso){
 function activitiesToCSV(activities){
   // เพิ่ม categoryLabel (ชื่อหมวดหมู่ภาษาไทย แทนที่จะมีแค่ key ภาษาอังกฤษ) และ startLocal/endLocal
   // (วันเวลาตามเขตเวลาเครื่อง อ่านง่ายกว่า startISO/endISO ที่เป็น UTC ซึ่งคลาดจากเวลาจริง 7 ชม.)
-  const headers = ['id','timelineDay','category','categoryLabel','isMilestone','startTime','startISO','startLocal','endTime','endISO','endLocal','durationMinutes','pages','detail'];
+  const headers = ['id','timelineDay','category','categoryLabel','isMilestone','startTime','startISO','startLocal','endTime','endISO','endLocal','durationMinutes','pages','amount','unit','detail'];
   const rows = [headers.join(',')];
   activities.forEach(a=>{
+    const qty = actQty(a);
     const row = Object.assign({}, a, {
+      amount: qty ? qty.amount : '', unit: qty ? qty.unit : '',
       categoryLabel: CATEGORY_LABEL[a.category] || a.category || '',
       startLocal: localDateTimeStr(a.startISO),
       endLocal: localDateTimeStr(a.endISO),
@@ -4205,10 +4678,10 @@ document.getElementById('hiddenFileInput').addEventListener('change', async (e)=
     // เป้าหมาย (goals): เติมเฉพาะหมวดที่ในเครื่องยังไม่ได้ตั้ง ไม่เขียนทับเป้าที่ตั้งไว้แล้ว
     // (ตอนย้ายไปโฮสต์ใหม่ที่ข้อมูลว่าง เป้าจากไฟล์เดิมจะติดมาด้วย) — ตรวจ unit/target ก่อนรับ กันค่าแปลกจากไฟล์ที่ถูกแก้
     if(imported.goals && typeof imported.goals==='object'){
-      DURATION_CATEGORIES.forEach(c=>{
+      DURATION_CATEGORIES.concat([{ value:'sleep' }]).forEach(c=>{
         const g = imported.goals[c.value];
         if(!g || appData.goals[c.value]) return;
-        const okUnit = g.unit==='minutes' || (g.unit==='pages' && c.value==='reading');
+        const okUnit = typeof g.unit==='string' && g.unit.length>0 && g.unit.length<=UNIT_MAX_LEN && (c.value!=='sleep' || g.unit==='minutes');
         if(okUnit && typeof g.target==='number' && g.target>0){
           const ng = { unit:g.unit, target:Math.round(g.target) };
           const dpw = Math.round(g.daysPerWeek);
