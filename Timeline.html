@@ -634,9 +634,13 @@
     .fab{ width:56px; height:56px; padding:0; justify-content:center; right:calc(18px + env(safe-area-inset-right, 0px)); bottom:calc(18px + env(safe-area-inset-bottom, 0px)); }
     .fab-label{ display:none; }
     .toast{ right:18px; bottom:88px; }
-    .overlay{ align-items:flex-end; padding:0; }
-    .modal{ max-width:none; max-height:92vh; border-radius:20px 20px 0 0; border-bottom:none; padding:22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
-    .modal::before{ content:''; display:block; width:36px; height:4px; border-radius:2px; background:var(--line-strong); margin:-8px auto 14px; }
+    html, body{ overflow-x:hidden; -webkit-tap-highlight-color:transparent; }
+    button, a, select, input{ touch-action:manipulation; }
+    .overlay{ align-items:flex-end; padding:12px 0 0; }
+    .modal{ max-width:none; max-height:86%; border-radius:20px 20px 0 0; border-bottom:none; padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+    .modal::before{ content:''; display:block; width:36px; height:4px; border-radius:2px; background:var(--line-strong); margin:0 auto 14px; }
+    .modal-actions{ position:sticky; bottom:calc(-18px - env(safe-area-inset-bottom, 0px)); background:var(--card-raised); padding:12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); margin:16px -18px calc(-18px - env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--line); }
+    .modal-actions .btn{ flex:1; justify-content:center; }
     .overlay.active .modal{ animation:sheetUp .3s cubic-bezier(.22,.8,.24,1); }
   }
 

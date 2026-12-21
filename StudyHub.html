@@ -54,9 +54,55 @@
       border-bottom: 1px solid var(--line);
       gap: 8px;
     }
-    @media (max-width: 640px) {
-      .hub-status, .hub-brand span:last-child { display: none; }
-      .hub-tab { padding: 5px 12px; font-size: 12.5px; }
+    .hub-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .hub-toast {
+      display: none;
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: #141b18;
+      border: 1px solid rgba(94, 208, 165, 0.35);
+      color: var(--ok);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+    .hub-toast.show { display: block; }
+    @media (max-width: 720px) {
+      .hub-shell { padding-bottom: 0; }
+      .hub-bar {
+        order: 2;
+        height: auto;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+        border-bottom: none;
+        border-top: 1px solid var(--line);
+        justify-content: center;
+      }
+      .hub-brand, .hub-status { display: none; }
+      .hub-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        padding: 4px;
+        gap: 6px;
+        border-radius: 12px;
+      }
+      .hub-tab {
+        min-height: 44px;
+        padding: 8px 10px;
+        font-size: 13.5px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+      }
     }
     .hub-brand {
       display: flex;
@@ -144,16 +190,19 @@
 
       <nav class="hub-tabs" role="tablist">
         <button id="tab-timeline" class="hub-tab active" role="tab" aria-selected="true">
-          Daily Timeline
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Timeline</span>
         </button>
         <button id="tab-epa" class="hub-tab" role="tab" aria-selected="false">
-          EPA Exam Analytics
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+          <span>EPA Analytics</span>
         </button>
       </nav>
 
       <div id="hub-status" class="hub-status">Timeline ⇄ EPA Connected</div>
     </header>
 
+    <div id="hub-toast" class="hub-toast" role="status" aria-live="polite"></div>
     <div class="hub-stage">
       <iframe id="frame-timeline" class="hub-frame active" src="./Timeline.html" title="Daily Timeline Manager"></iframe>
       <iframe id="frame-epa" class="hub-frame hidden" src="./EPA.html" title="EPA Exam Performance Analytics"></iframe>
@@ -196,6 +245,13 @@
         frameTimeline.contentWindow.postMessage(ev.data, '*');
         statusEl.textContent = '✓ ซิงก์เข้า Timeline แล้ว';
         statusEl.classList.add('synced');
+        const toastEl = document.getElementById('hub-toast');
+        if (toastEl && window.matchMedia('(max-width: 720px)').matches) {
+          toastEl.textContent = '✓ ซิงก์เข้า Timeline แล้ว';
+          toastEl.classList.add('show');
+          clearTimeout(window.__hubToastTimer);
+          window.__hubToastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+        }
         setTimeout(() => {
           statusEl.textContent = 'Timeline ⇄ EPA Connected';
           statusEl.classList.remove('synced');
