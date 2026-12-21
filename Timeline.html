@@ -4772,6 +4772,43 @@ bootApp();
   setOpen(false);
 })();
 
+/* ---- Bridge: รับกิจกรรมทบทวน/สอบ Mock ที่ส่งมาจาก EPA ---- */
+window.addEventListener('message', function(ev){
+  if(!ev.data || ev.data.type !== 'EPA_LOG_ACTIVITY' || !ev.data.payload) return;
+  const p = ev.data.payload;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(p.timelineDay||'') ? p.timelineDay : currentDay;
+  const endD = p.endISO ? new Date(p.endISO) : new Date();
+  const dur = Math.max(1, Math.round(Number(p.durationMinutes) || 30));
+  const startD = p.startISO ? new Date(p.startISO) : new Date(endD.getTime() - dur*60000);
+  const pad = n => String(n).padStart(2,'0');
+  const fmt = d => pad(d.getHours())+':'+pad(d.getMinutes());
+  const now = new Date().toISOString();
+  appData.activities.push({
+    id: nextId++,
+    timelineDay: day,
+    category: p.category || 'reading',
+    pages: null,
+    amount: p.amount ?? null,
+    unit: p.unit || null,
+    detail: String(p.detail || '[EPA] ทบทวนบทเรียน'),
+    isMilestone: false,
+    startTime: fmt(startD),
+    startCrossesMidnight: false,
+    startPrecision: 'exact',
+    startISO: startD.toISOString(),
+    endTime: fmt(endD),
+    endPrecision: 'exact',
+    endISO: endD.toISOString(),
+    durationMinutes: dur,
+    createdAt: now,
+    updatedAt: now
+  });
+  ensureDay(day);
+  scheduleSave();
+  if(typeof renderToday === 'function') renderToday();
+  if(typeof showToast === 'function') showToast('รับกิจกรรมจาก EPA แล้ว: ' + (p.detail || 'ทบทวน'));
+});
+
 })();
 </script>
 </body>

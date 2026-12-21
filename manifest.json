@@ -1,9 +1,9 @@
 {
-  "name": "Daily Timeline Manager",
-  "short_name": "Timeline",
-  "description": "บันทึกและดูไทม์ไลน์กิจกรรมรายวัน พร้อมเป้าหมายและสถิติ",
+  "name": "StudyHub — Timeline & EPA",
+  "short_name": "StudyHub",
+  "description": "บันทึกไทม์ไลน์รายวันและวิเคราะห์ผลสอบ Mock (TGAT / A-Level)",
   "lang": "th",
-  "start_url": "Timeline.html",
+  "start_url": "StudyHub.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F1216" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="StudyHub" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>StudyHub — Daily Timeline + EPA Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1216;
+      --bar: #14181d;
+      --line: rgba(255, 255, 255, 0.08);
+      --text: #ece9e2;
+      --muted: #a3a099;
+      --accent: #d6ae5e;
+      --accent-soft: rgba(214, 174, 94, 0.14);
+      --ok: #5ed0a5;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans Thai", "Segoe UI", system-ui, sans-serif;
+    }
+    .hub-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100vw;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .hub-bar {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--line);
+      gap: 8px;
+    }
+    @media (max-width: 640px) {
+      .hub-status, .hub-brand span:last-child { display: none; }
+      .hub-tab { padding: 5px 12px; font-size: 12.5px; }
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .hub-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .hub-tabs {
+      display: inline-flex;
+      background: #0b0e11;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .hub-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 5px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .hub-tab:hover { color: var(--text); }
+    .hub-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .hub-status {
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 140px;
+      text-align: right;
+    }
+    .hub-status.synced {
+      color: var(--ok);
+      font-weight: 500;
+    }
+    .hub-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .hub-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: var(--bg);
+    }
+    .hub-frame.hidden {
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hub-frame.active {
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-bar">
+      <div class="hub-brand">
+        <span class="hub-dot"></span>
+        <span>StudyHub</span>
+      </div>
+
+      <nav class="hub-tabs" role="tablist">
+        <button id="tab-timeline" class="hub-tab active" role="tab" aria-selected="true">
+          Daily Timeline
+        </button>
+        <button id="tab-epa" class="hub-tab" role="tab" aria-selected="false">
+          EPA Exam Analytics
+        </button>
+      </nav>
+
+      <div id="hub-status" class="hub-status">Timeline ⇄ EPA Connected</div>
+    </header>
+
+    <div class="hub-stage">
+      <iframe id="frame-timeline" class="hub-frame active" src="./Timeline.html" title="Daily Timeline Manager"></iframe>
+      <iframe id="frame-epa" class="hub-frame hidden" src="./EPA.html" title="EPA Exam Performance Analytics"></iframe>
+    </div>
+  </div>
+
+  <script>
+    const tabTimeline = document.getElementById('tab-timeline');
+    const tabEpa = document.getElementById('tab-epa');
+    const frameTimeline = document.getElementById('frame-timeline');
+    const frameEpa = document.getElementById('frame-epa');
+    const statusEl = document.getElementById('hub-status');
+
+    function switchTab(which) {
+      const isTimeline = which === 'timeline';
+      tabTimeline.classList.toggle('active', isTimeline);
+      tabTimeline.setAttribute('aria-selected', String(isTimeline));
+      tabEpa.classList.toggle('active', !isTimeline);
+      tabEpa.setAttribute('aria-selected', String(!isTimeline));
+      frameTimeline.classList.toggle('active', isTimeline);
+      frameTimeline.classList.toggle('hidden', !isTimeline);
+      frameEpa.classList.toggle('active', !isTimeline);
+      frameEpa.classList.toggle('hidden', isTimeline);
+      localStorage.setItem('studyhub_active_tab', which);
+    }
+
+    tabTimeline.addEventListener('click', () => switchTab('timeline'));
+    tabEpa.addEventListener('click', () => switchTab('epa'));
+
+    // Keyboard shortcut: Alt+1 Timeline, Alt+2 EPA
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key === '1') switchTab('timeline');
+      if (e.altKey && e.key === '2') switchTab('epa');
+    });
+
+    // Bridge: forward EPA_LOG_ACTIVITY from EPA iframe into Timeline iframe
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'EPA_LOG_ACTIVITY') return;
+      if (frameTimeline.contentWindow) {
+        frameTimeline.contentWindow.postMessage(ev.data, '*');
+        statusEl.textContent = '✓ ซิงก์เข้า Timeline แล้ว';
+        statusEl.classList.add('synced');
+        setTimeout(() => {
+          statusEl.textContent = 'Timeline ⇄ EPA Connected';
+          statusEl.classList.remove('synced');
+        }, 4000);
+      }
+    });
+
+    const saved = localStorage.getItem('studyhub_active_tab');
+    if (saved === 'epa') switchTab('epa');
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
